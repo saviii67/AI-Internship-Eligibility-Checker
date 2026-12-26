@@ -24,6 +24,9 @@ def valid_form(**changes):
 
 def test_all_main_pages_render(application):
     _app, client = application
+    favicon = client.get("/static/favicon.svg")
+    assert favicon.status_code == 200
+    assert b"<svg" in favicon.data
     for path in ["/", "/check", "/dashboard", "/programs", "/history", "/about-model"]:
         response = client.get(path)
         assert response.status_code == 200, path
