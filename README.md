@@ -29,7 +29,8 @@ checker/model.py       Seeded synthetic data, training, metrics and prediction
 checker/programs.py    Validated JSON program CRUD
 checker/history.py     Local JSON report history
 checker/report.py      TXT and JSON exports
-data/programs.json     Five default program definitions
+data/programs.json     Editable program definitions
+data/default_programs.json  Immutable reset-to-default definitions
 data/rules.json        Score weights and minimum skill-match count
 data/synthetic_students.csv  3,000 seeded, rule-generated training profiles
 scripts/train.py       Reproducible model and dataset generation
@@ -110,6 +111,7 @@ Because the labels are synthetic and rule-generated, measured accuracy means agr
 
 ## Project documents
 
+- [Browser screenshots](screenshots/) include Home, profile form, results, dashboard, program management, custom-program form, history, and model details.
 - [Project report](docs/project_report.md) and [editable Word report](docs/project_report.docx)
 - [Three-minute demo script](docs/video_script.md)
 - [Blog draft](docs/blog_draft.md)

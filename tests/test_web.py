@@ -122,6 +122,13 @@ def test_programs_add_edit_delete_and_reset(application):
     assert client.post("/programs", data=edit).status_code == 302
     programs = json.loads(programs_path.read_text(encoding="utf-8"))
     assert any(program["name"] == "Cloud Operations" for program in programs)
+    assert client.post("/programs", data={"csrf_token": token, "action": "reset"}).status_code == 302
+    programs = json.loads(programs_path.read_text(encoding="utf-8"))
+    assert len(programs) == 5
+    assert not any(program["name"] == "Cloud Operations" for program in programs)
+    assert client.post("/programs", data=add).status_code == 302
+    programs = json.loads(programs_path.read_text(encoding="utf-8"))
+    custom = next(program for program in programs if program["name"] == "Cloud Support")
     delete = {"csrf_token": token, "action": "delete", "program_id": custom["id"]}
     assert client.post("/programs", data=delete).status_code == 302
     assert len(json.loads(programs_path.read_text(encoding="utf-8"))) == 5

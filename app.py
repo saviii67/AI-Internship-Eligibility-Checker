@@ -16,7 +16,7 @@ from checker.report import report_json, report_text
 from checker.rules import evaluate
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_PROGRAMS = ROOT / "data" / "programs.json"
+DEFAULT_PROGRAMS_FILE = ROOT / "data" / "default_programs.json"
 SKILL_CHOICES = sorted({
     "Python", "Machine Learning", "Statistics", "SQL", "Data Visualization",
     "JavaScript", "React", "Linux", "Docker", "AWS", "Network Security",
@@ -31,7 +31,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_mapping(
         SECRET_KEY=secrets.token_hex(32),
-        PROGRAMS_FILE=str(DEFAULT_PROGRAMS),
+        PROGRAMS_FILE=str(ROOT / "data" / "programs.json"),
         RULES_FILE=str(ROOT / "data" / "rules.json"),
         HISTORY_FILE=str(ROOT / "data" / "history.json"),
         MODEL_FILE=str(ROOT / "data" / "eligibility_model.joblib"),
@@ -139,7 +139,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         if request.method == "POST":
             action = request.form.get("action", "")
             if action == "reset":
-                save_programs(json.loads(DEFAULT_PROGRAMS.read_text(encoding="utf-8")))
+                save_programs(json.loads(DEFAULT_PROGRAMS_FILE.read_text(encoding="utf-8")))
                 flash("Default programs restored.", "success")
                 return redirect(url_for("manage_programs"))
             current_id = request.form.get("program_id") or None

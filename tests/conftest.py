@@ -10,7 +10,7 @@ from checker.model import train_model
 @pytest.fixture
 def application(tmp_path):
     programs_file = tmp_path / "programs.json"
-    shutil.copyfile(ROOT / "data" / "programs.json", programs_file)
+    shutil.copyfile(ROOT / "data" / "default_programs.json", programs_file)
     rules_file = tmp_path / "rules.json"
     shutil.copyfile(ROOT / "data" / "rules.json", rules_file)
     model_path = tmp_path / "model.joblib"
@@ -34,4 +34,4 @@ def application(tmp_path):
 
 @pytest.fixture
 def defaults():
-    return json.loads((ROOT / "data" / "programs.json").read_text(encoding="utf-8"))
+    return json.loads((ROOT / "data" / "default_programs.json").read_text(encoding="utf-8"))

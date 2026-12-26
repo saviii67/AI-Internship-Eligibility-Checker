@@ -1,0 +1,52 @@
+[
+  {
+    "id": "ai-ml",
+    "name": "AI & ML",
+    "description": "Build practical machine learning and artificial intelligence foundations.",
+    "min_cgpa": 7.0,
+    "min_year": 2,
+    "max_backlogs": 2,
+    "required_skills": ["Python", "Machine Learning", "Statistics"],
+    "domains": ["Computer Science", "Data Science", "AI"]
+  },
+  {
+    "id": "data-science",
+    "name": "Data Science",
+    "description": "Explore data preparation, analysis, and clear visual storytelling.",
+    "min_cgpa": 6.5,
+    "min_year": 2,
+    "max_backlogs": 3,
+    "required_skills": ["Python", "SQL", "Data Visualization"],
+    "domains": ["Computer Science", "Data Science", "Statistics"]
+  },
+  {
+    "id": "full-stack",
+    "name": "Full Stack",
+    "description": "Create end-to-end web applications and learn modern software practices.",
+    "min_cgpa": 6.0,
+    "min_year": 1,
+    "max_backlogs": 4,
+    "required_skills": ["Python", "JavaScript", "React", "SQL"],
+    "domains": ["Computer Science", "IT", "Software Engineering"]
+  },
+  {
+    "id": "devops",
+    "name": "DevOps",
+    "description": "Learn infrastructure, containers, and cloud delivery workflows.",
+    "min_cgpa": 6.0,
+    "min_year": 2,
+    "max_backlogs": 3,
+    "required_skills": ["Linux", "Docker", "AWS", "Python"],
+    "domains": ["Computer Science", "IT", "Networking"]
+  },
+  {
+    "id": "cyber-security",
+    "name": "Cyber Security",
+    "description": "Develop defensive security awareness and network protection skills.",
+    "min_cgpa": 6.5,
+    "min_year": 2,
+    "max_backlogs": 2,
+    "required_skills": ["Python", "Network Security", "Linux"],
+    "domains": ["Computer Science", "Cyber Security", "IT"]
+  }
+]
