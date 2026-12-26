@@ -92,6 +92,9 @@ def test_api_endpoints_and_validation(application):
     assert len(programs.json["programs"]) == 5
     metrics = client.get("/api/metrics")
     assert metrics.json["rows"] >= 2000
+    dashboard = client.get("/dashboard")
+    assert b"Decision Tree classification report" in dashboard.data
+    assert b"Confusion matrix" in dashboard.data
     response = client.post("/api/check", json={
         "program_id": "ai-ml", "name": "API Student", "cgpa": 7.0, "year": 5,
         "backlogs": 0, "domain": "Mechanical Engineering", "skills": ["Python", "Machine Learning"],

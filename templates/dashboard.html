@@ -16,6 +16,16 @@
 <section class="dashboard-section model-dashboard"><div class="section-heading"><div><p class="eyebrow">Synthetic evaluation</p><h2>Model metrics</h2></div><a class="text-link" href="{{ url_for('about_model') }}">Model details →</a></div>
   <div class="metric-row"><article class="metric-card"><span>Decision Tree accuracy</span><strong>{{ "%.1f"|format(metrics.accuracy * 100) }}%</strong><small>Held-out synthetic test set</small></article><article class="metric-card"><span>Random Forest comparison</span><strong>{{ "%.1f"|format(metrics.random_forest_accuracy * 100) }}%</strong><small>Same test split</small></article><article class="metric-card"><span>Training rows</span><strong>{{ metrics.rows }}</strong><small>Seed {{ metrics.seed }}</small></article></div>
   <div class="feature-list"><h3>Decision Tree feature importance</h3>{% for item in metrics.feature_importance %}<div class="feature-row"><span>{{ item.feature|replace('_', ' ')|title }}</span><div class="bar-track"><span style="width: {{ (item.importance * 100)|round(1) }}%"></span></div><strong>{{ "%.1f"|format(item.importance * 100) }}%</strong></div>{% endfor %}</div>
+  <div class="model-tables">
+    <section><h3>Decision Tree classification report</h3><div class="table-scroll"><table><thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr></thead><tbody>
+      <tr><th>Not eligible</th><td>{{ "%.2f"|format(metrics.classification_report['0'].precision) }}</td><td>{{ "%.2f"|format(metrics.classification_report['0'].recall) }}</td><td>{{ "%.2f"|format(metrics.classification_report['0']['f1-score']) }}</td><td>{{ metrics.classification_report['0'].support|int }}</td></tr>
+      <tr><th>Eligible</th><td>{{ "%.2f"|format(metrics.classification_report['1'].precision) }}</td><td>{{ "%.2f"|format(metrics.classification_report['1'].recall) }}</td><td>{{ "%.2f"|format(metrics.classification_report['1']['f1-score']) }}</td><td>{{ metrics.classification_report['1'].support|int }}</td></tr>
+    </tbody></table></div></section>
+    <section><h3>Confusion matrix <small>(actual rows · predicted columns)</small></h3><div class="table-scroll"><table><thead><tr><th></th><th>Not eligible</th><th>Eligible</th></tr></thead><tbody>
+      <tr><th>Not eligible</th><td>{{ metrics.confusion_matrix[0][0] }}</td><td>{{ metrics.confusion_matrix[0][1] }}</td></tr>
+      <tr><th>Eligible</th><td>{{ metrics.confusion_matrix[1][0] }}</td><td>{{ metrics.confusion_matrix[1][1] }}</td></tr>
+    </tbody></table></div></section>
+  </div>
   <p class="notice notice-info">{{ metrics.labels_note }} The rules are the source of the labels and make the live decision.</p>
 </section>
 {% endblock %}
