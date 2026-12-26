@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Your results{% endblock %}
+{% block content %}
+<section class="result-banner">
+  <div><p class="eyebrow">Your eligibility report</p><h1>A helpful next step,<br><em>right where you are.</em></h1><p>{{ record.student.name }} · {{ record.student.domain }} · CGPA {{ "%.2f"|format(record.student.cgpa) }} · Year {{ record.student.year }}</p></div>
+  <div class="banner-actions"><a class="button button-primary" href="{{ url_for('download_report', record_id=record.id, format_name='txt') }}">Download TXT</a><a class="button button-outline" href="{{ url_for('download_report', record_id=record.id, format_name='json') }}">Download JSON</a><button class="button button-outline" type="button" onclick="window.print()">Print report</button></div>
+</section>
+<div class="notice notice-info"><strong>Rules decide eligibility.</strong> The decision-tree prediction is advisory. Any disagreement is flagged below; a high score never overrides a failed mandatory rule.</div>
+<section class="results-list" aria-label="Program recommendations">
+  {% for result in record.results %}
+  <article class="result-card {% if result.eligible %}eligible-card{% endif %}" id="result-{{ result.program_id }}">
+    <div class="result-head">
+      <div><div class="result-label">{% if result.selected %}<span class="tag tag-blue">Your first choice</span>{% endif %}{% if result.eligible %}<span class="tag tag-green">Eligible</span>{% else %}<span class="tag tag-gray">Not eligible yet</span>{% endif %}</div><h2>{{ result.program_name }}</h2></div>
+      <div class="score-ring" role="img" aria-label="Eligibility score: {{ result.score.score }} out of 100"><span>{{ result.score.score }}</span><small>/ 100</small></div>
+    </div>
+    <div class="result-content">
+      <div><h3>Rule-by-rule result</h3><ul class="criteria-list">
+        {% for criterion in result.criteria %}<li class="{% if criterion.passed %}passed{% elif criterion.mandatory %}failed{% else %}preferred{% endif %}"><span class="criterion-icon" aria-hidden="true">{% if criterion.passed %}✓{% elif criterion.mandatory %}×{% else %}↗{% endif %}</span><div><strong>{{ criterion.name }}{% if not criterion.mandatory %}<small class="tag tag-outline">Optional</small>{% endif %}</strong><p>{{ criterion.reason }}</p></div></li>{% endfor %}
+      </ul></div>
+      <aside class="model-box"><h3>Advisory model</h3><p>Decision Tree: <strong>{{ 'Eligible' if result.model.prediction else 'Not eligible' }}</strong></p><p>Confidence in predicted class: <strong>{{ "%.0f"|format(result.model.confidence * 100) }}%</strong></p>{% if result.disagreement %}<div class="notice notice-warn"><strong>Different signal.</strong> The model and rules disagree. The rule result above remains final.</div>{% else %}<p class="small-muted">The model agrees with this rule outcome.</p>{% endif %}</aside>
+    </div>
+    {% if result.score.breakdown %}<details class="score-details"><summary>See your score breakdown</summary><div class="score-table"><span>Score component</span><span>Points</span>{% for component in result.score.breakdown %}<span>{{ component.criterion }} <small>(up to {{ component.weight }})</small></span><strong>{{ "%.1f"|format(component.points) }}</strong>{% endfor %}<strong>Total</strong><strong>{{ result.score.score }} / 100</strong></div><p class="small-muted">{{ result.score.formula }} Experience is optional; the result never bypasses a failed required rule.</p></details>{% endif %}
+    {% if result.suggestions %}<div class="suggestion-box"><h3>Good next steps</h3><ul>{% for suggestion in result.suggestions %}<li>{{ suggestion }}</li>{% endfor %}</ul></div>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+<div class="bottom-actions"><a class="button button-primary" href="{{ url_for('check_eligibility') }}">Check another profile</a><a class="text-link" href="{{ url_for('history_page') }}">View saved history →</a></div>
+<p class="report-footnote">Report {{ record.id }} · Labels are synthetic and rule-generated; model accuracy does not measure real-world performance.</p>
+{% endblock %}

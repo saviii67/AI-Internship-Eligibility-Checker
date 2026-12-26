@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Check eligibility{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">A few details, a clearer direction</p>
+  <h1>Tell us about <em>you.</em></h1>
+  <p>Every result is checked against the selected program's requirements. Fields marked required are needed for a check.</p>
+</section>
+<section class="form-layout">
+  <form method="post" action="{{ url_for('check_eligibility') }}" class="profile-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if errors %}<div class="error-summary" role="alert"><strong>There are a few things to fix:</strong><ul>{% for field, message in errors.items() %}<li><a href="#{{ field }}">{{ message }}</a></li>{% endfor %}</ul></div>{% endif %}
+    <div class="form-section">
+      <div class="form-section-title"><span>01</span><div><h2>Choose a program</h2><p>We'll compare your profile with all five, too.</p></div></div>
+      <label for="program_id">Program to check first <span class="required">Required</span></label>
+      <select id="program_id" name="program_id" required aria-invalid="{{ 'true' if errors.get('program_id') else 'false' }}">
+        <option value="">Select a program</option>
+        {% for program in programs %}<option value="{{ program.id }}" {% if values.get('program_id', 'ai-ml') == program.id %}selected{% endif %}>{{ program.name }}</option>{% endfor %}
+      </select>
+      {% if errors.get('program_id') %}<p class="field-error" id="program_id-error">{{ errors.program_id }}</p>{% endif %}
+    </div>
+    <div class="form-section">
+      <div class="form-section-title"><span>02</span><div><h2>Your studies</h2><p>Use the values from your latest academic record.</p></div></div>
+      <div class="field-grid">
+        <div><label for="name">Your name <span class="required">Required</span></label><input id="name" name="name" maxlength="80" autocomplete="name" value="{{ values.get('name', '') }}" required aria-invalid="{{ 'true' if errors.get('name') else 'false' }}">{% if errors.get('name') %}<p class="field-error">{{ errors.name }}</p>{% endif %}</div>
+        <div><label for="domain">Study domain <span class="required">Required</span></label>
+          <input id="domain" name="domain" list="domain-options" maxlength="80" value="{{ values.get('domain', '') }}" placeholder="e.g. Computer Science" required aria-invalid="{{ 'true' if errors.get('domain') else 'false' }}">
+          <datalist id="domain-options">{% for domain in domain_choices %}<option value="{{ domain }}">{% endfor %}</datalist>
+          <span class="field-hint">Other domains are welcome; an unaccepted domain won't cause an error.</span>{% if errors.get('domain') %}<p class="field-error">{{ errors.domain }}</p>{% endif %}</div>
+        <div><label for="cgpa">CGPA <span class="required">0–10</span></label><input id="cgpa" name="cgpa" type="number" min="0" max="10" step="0.01" value="{{ values.get('cgpa', '') }}" required aria-invalid="{{ 'true' if errors.get('cgpa') else 'false' }}">{% if errors.get('cgpa') %}<p class="field-error">{{ errors.cgpa }}</p>{% endif %}</div>
+        <div><label for="year">Year of study <span class="required">1–5</span></label><input id="year" name="year" type="number" min="1" max="5" step="1" value="{{ values.get('year', '') }}" required aria-invalid="{{ 'true' if errors.get('year') else 'false' }}">{% if errors.get('year') %}<p class="field-error">{{ errors.year }}</p>{% endif %}</div>
+        <div><label for="backlogs">Current backlogs <span class="required">0 or more</span></label><input id="backlogs" name="backlogs" type="number" min="0" step="1" value="{{ values.get('backlogs', '') }}" required aria-invalid="{{ 'true' if errors.get('backlogs') else 'false' }}">{% if errors.get('backlogs') %}<p class="field-error">{{ errors.backlogs }}</p>{% endif %}</div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title"><span>03</span><div><h2>Skills & experience</h2><p>You need at least two matching skills for eligibility.</p></div></div>
+      <fieldset class="choice-fieldset"><legend>Skills you have practiced</legend>
+        <div class="skill-options">{% for skill in skill_choices %}<label class="check-option"><input type="checkbox" name="skills" value="{{ skill }}" {% if skill in (values.getlist('skills') if values.getlist is defined else values.get('skills', [])) %}checked{% endif %}><span>{{ skill }}</span></label>{% endfor %}</div>
+        {% if errors.get('skills') %}<p class="field-error">{{ errors.skills }}</p>{% endif %}
+      </fieldset>
+      <label class="check-option experience-option"><input type="checkbox" name="has_experience" value="yes" {% if values.get('has_experience') %}checked{% endif %}><span><strong>I have related work, project, or internship experience</strong><small>This is preferred, not required for eligibility.</small></span></label>
+    </div>
+    <div class="form-submit"><p>We'll compare program-specific rules first, then show an advisory model prediction.</p><button class="button button-primary" type="submit">See my results <span aria-hidden="true">→</span></button></div>
+  </form>
+  <aside class="sample-panel">
+    <p class="eyebrow">Try a quick example</p><h2>See how it works</h2><p>Fill the form with a sample profile. You can change anything before checking.</p>
+    <button class="sample-button" type="button" data-profile="eligible"><span class="sample-mark positive">✓</span><span><strong>Ready to go</strong><small>Eligible for several programs</small></span><span aria-hidden="true">↗</span></button>
+    <button class="sample-button" type="button" data-profile="improve"><span class="sample-mark neutral">↗</span><span><strong>Building skills</strong><small>A few requirements to work on</small></span><span aria-hidden="true">↗</span></button>
+    <div class="privacy-note"><span aria-hidden="true">◎</span><p>Your check is stored locally in this app's JSON history. Use a test name if you prefer.</p></div>
+  </aside>
+</section>
+{% endblock %}

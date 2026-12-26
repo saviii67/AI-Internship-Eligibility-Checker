@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">A view across the checker</p><h1>Program <em>dashboard.</em></h1>
+  <p>See how the latest profile compares, the most common rule gaps, and how the synthetic-data models performed.</p>
+</section>
+{% if latest %}
+<section class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">Latest profile · {{ latest.student.name }}</p><h2>Eligibility across programs</h2></div><a class="text-link" href="{{ url_for('results', record_id=latest.id) }}">Open full report →</a></div>
+  <div class="dashboard-programs">{% for result in latest.results %}<article class="dashboard-program"><div><strong>{{ result.program_name }}</strong><span class="tag {{ 'tag-green' if result.eligible else 'tag-gray' }}">{{ 'Eligible' if result.eligible else 'Not yet' }}</span></div><div class="bar-track" role="img" aria-label="Score {{ result.score.score }} out of 100"><span style="width: {{ result.score.score }}%"></span></div><small>Score {{ result.score.score }}/100</small></article>{% endfor %}</div>
+</section>
+<section class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">Rule opportunities</p><h2>Most common gaps</h2></div></div>
+  {% if failures %}<div class="failure-list">{% for name, count in failures|dictsort(by='value', reverse=true) %}<div><span>{{ name }}</span><span class="failure-count">{{ count }} program{{ '' if count == 1 else 's' }}</span></div>{% endfor %}</div>{% else %}<p class="empty-state">No mandatory rule gaps in the latest profile.</p>{% endif %}
+</section>
+{% else %}<div class="empty-state empty-large"><h2>Your dashboard is ready</h2><p>Run your first eligibility check to see scores, outcomes, and common rule gaps here.</p><a class="button button-primary" href="{{ url_for('check_eligibility') }}">Check eligibility</a></div>{% endif %}
+<section class="dashboard-section model-dashboard"><div class="section-heading"><div><p class="eyebrow">Synthetic evaluation</p><h2>Model metrics</h2></div><a class="text-link" href="{{ url_for('about_model') }}">Model details →</a></div>
+  <div class="metric-row"><article class="metric-card"><span>Decision Tree accuracy</span><strong>{{ "%.1f"|format(metrics.accuracy * 100) }}%</strong><small>Held-out synthetic test set</small></article><article class="metric-card"><span>Random Forest comparison</span><strong>{{ "%.1f"|format(metrics.random_forest_accuracy * 100) }}%</strong><small>Same test split</small></article><article class="metric-card"><span>Training rows</span><strong>{{ metrics.rows }}</strong><small>Seed {{ metrics.seed }}</small></article></div>
+  <div class="feature-list"><h3>Decision Tree feature importance</h3>{% for item in metrics.feature_importance %}<div class="feature-row"><span>{{ item.feature|replace('_', ' ')|title }}</span><div class="bar-track"><span style="width: {{ (item.importance * 100)|round(1) }}%"></span></div><strong>{{ "%.1f"|format(item.importance * 100) }}%</strong></div>{% endfor %}</div>
+  <p class="notice notice-info">{{ metrics.labels_note }} The rules are the source of the labels and make the live decision.</p>
+</section>
+{% endblock %}

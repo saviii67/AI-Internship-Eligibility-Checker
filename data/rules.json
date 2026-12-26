@@ -1,0 +1,12 @@
+{
+  "scoring_weights": {
+    "cgpa": 30,
+    "year": 20,
+    "backlogs": 15,
+    "domain": 15,
+    "skills": 15,
+    "experience": 5
+  },
+  "minimum_matching_skills": 2,
+  "model_note": "Eligibility is decided only by the selected program's rules. The classifier is advisory."
+}
