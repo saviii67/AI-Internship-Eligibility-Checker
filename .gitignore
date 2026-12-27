@@ -6,3 +6,9 @@ instance/
 data/history.json
 data/*.tmp
 *.py[cod]
+
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+data/*history*
